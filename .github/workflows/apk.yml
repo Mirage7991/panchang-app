@@ -3,6 +3,8 @@ on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
+        permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -35,3 +37,6 @@ jobs:
         with:
           name: panchang-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+                - run: gh release create "build-${{ github.run_number }}" android/app/build/outputs/apk/debug/app-debug.apk --title "Build ${{ github.run_number }}" --notes "Panchangam APK"
+        env:
+          GH_TOKEN: ${{ github.token }}
