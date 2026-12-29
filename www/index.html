@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panchangam Reminder</title>
+<meta name="claude:search" content="A Tamil panchangam calculator for Paramakudi showing today’s nakshatram, tithi, Rahu kalam and Kuligai, plus upcoming Ashtami, Sankatahara Chaturthi and Chandrashtamam dates with in-app reminders and WhatsApp sharing, in Tamil, Malayalam and English.">
+<script src="astronomy.browser.min.js"></script>
+<style>
+:root{--bg:#fff8e6;--card:#fff;--ink:#2d1408;--mut:#73533f;--brand:#7a1020;--on:#ffe7a3;--line:#d9a62e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1d0d12;--card:#2b151b;--ink:#fbeccb;--mut:#cfae8c;--brand:#4d0a16;--on:#ffd76a;--line:#a87c22;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#1d0d12;--card:#2b151b;--ink:#fbeccb;--mut:#cfae8c;--brand:#4d0a16;--on:#ffd76a;--line:#a87c22;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,"Noto Sans Tamil","Noto Sans Malayalam",sans-serif}
+main{max-width:34rem;margin:auto;padding:12px}
+header{background:var(--brand);color:var(--on);border-radius:999px 999px 12px 12px/90px 90px 12px 12px;border-bottom:4px double var(--line);text-align:center;padding:26px 14px 14px}
+h1{margin:0;font:700 1.5rem Georgia,"Noto Serif Tamil",serif}
+h2{font:700 1.15rem Georgia,"Noto Serif Tamil",serif;border-bottom:2px solid var(--line);margin:22px 0 8px}
+#boxes label{display:block;padding:6px 0}button{font:inherit;color:var(--ink);background:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;margin:6px 6px 0 0}#due .ev{border:3px double var(--line)}
+select,textarea,input[type=time],input[type=number]{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;width:100%}
+.row{display:flex;gap:6px;margin-top:8px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}dt{color:var(--mut)}dd{margin:0}
+.ev{background:var(--card);border-left:4px solid var(--line);padding:10px;margin:8px 0;border-radius:4px}
+.ev small{display:block;color:var(--mut)}
+a{display:inline-block;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:4px 12px;margin:6px 6px 0 0;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<header><h1 id="title"></h1><div id="date"></div></header>
+<div class="row">
+<select id="lang" aria-label="Language"><option value="0">தமிழ்</option><option value="1">മലയാളം</option><option value="2">English</option></select>
+<select id="theme" aria-label="Theme"><option value="">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+</div>
+<p id="intro"></p>
+<h2 id="hToday"></h2><dl id="today"></dl>
+<div id="due" role="alert"></div>
+<h2 id="hMine"></h2><div id="mine"></div>
+<details id="chooser"><summary id="hPick"></summary><div id="boxes"></div>
+<div class="row"><select id="star" aria-label="Star"></select><select id="rasi" aria-label="Rasi"></select></div></details>
+<h2 id="hNext"></h2>
+<label for="month">Show only one Tamil month (not star) / தமிழ் மாதம் / തമിഴ് മാസം</label>
+<div class="row"><select id="month" aria-label="Tamil month"></select></div>
+<h2 id="hSet"></h2>
+<div class="row"><select id="rep" aria-label="Repeat"></select></div>
+<p><label>Days before / எத்தனை நாள் முன் / എത്ര ദിവസം മുമ്പ്<br><input type="number" id="before" min="0" max="60" value="1" inputmode="numeric"></label></p>
+<div class="row"><input type="time" id="at" value="06:00" aria-label="Time"><select id="tone" aria-label="Tone"></select></div>
+<p><label id="nl" for="note"></label><textarea id="note" rows="2"></textarea></p>
+<p><label for="qs"><b>Every month on a star / மாத நட்சத்திரம் / മാസ നക്ഷത്രം</b></label></p>
+<div class="row"><select id="qs"></select><button id="qb">🔔 Remind me every month</button></div>
+<p id="qm" role="status"></p>
+<div id="list"></div>
+<details><summary id="hHelp"></summary><p id="help"></p></details>
+</main>
+<script>
+const $=id=>document.getElementById(id),S=s=>s.split(',');
+const L=[
+{title:'பஞ்சாங்க நினைவூட்டல்',today:'இன்று',next:'வரும் நாட்கள்',nak:'நட்சத்திரம்',tithi:'திதி',rahu:'ராகு காலம்',yama:'எமகண்டம்',kuli:'குளிகை',sun:'சூரிய உதயம், அஸ்தமனம்',all:'எல்லா மாதங்களும்',note:'குறிப்பு (கோவில், பூஜை)',cal:'Google Calendar',help:'உதவி, தனியுரிமை',intro:'உங்கள் நிகழ்வுகளைத் தேர்ந்து, நினைவூட்டு தொடவும். ',types:S('தேய்பிறை அஷ்டமி,சங்கடஹர சதுர்த்தி,மாத நட்சத்திரம்,சந்திராஷ்டமம்'),krishna:'தேய்பிறை',shukla:'வளர்பிறை',loading:'கணக்கிடுகிறது…',none:'நாட்கள் இல்லை. வேறு மாதத்தைத் தேர்வு செய்யவும்.',
+n:S('அஸ்வினி,பரணி,கார்த்திகை,ரோகிணி,மிருகசீரிஷம்,திருவாதிரை,புனர்பூசம்,பூசம்,ஆயில்யம்,மகம்,பூரம்,உத்திரம்,ஹஸ்தம்,சித்திரை,சுவாதி,விசாகம்,அனுஷம்,கேட்டை,மூலம்,பூராடம்,உத்திராடம்,திருவோணம்,அவிட்டம்,சதயம்,பூரட்டாதி,உத்திரட்டாதி,ரேவதி'),
+r:S('மேஷம்,ரிஷபம்,மிதுனம்,கடகம்,சிம்மம்,கன்னி,துலாம்,விருச்சிகம்,தனுசு,மகரம்,கும்பம்,மீனம்'),
+m:S('சித்திரை,வைகாசி,ஆனி,ஆடி,ஆவணி,புரட்டாசி,ஐப்பசி,கார்த்திகை,மார்கழி,தை,மாசி,பங்குனி'),
+t:S('பிரதமை,துவிதியை,திருதியை,சதுர்த்தி,பஞ்சமி,சஷ்டி,சப்தமி,அஷ்டமி,நவமி,தசமி,ஏகாதசி,துவாதசி,திரயோதசி,சதுர்த்தசி,பௌர்ணமி,அமாவாசை')},
+{title:'പഞ്ചാംഗ ഓർമ്മപ്പെടുത്തൽ',today:'ഇന്ന്',next:'വരുന്ന ദിവസങ്ങൾ',nak:'നക്ഷത്രം',tithi:'തിഥി',rahu:'രാഹുകാലം',yama:'യമഗണ്ഡം',kuli:'ഗുളികകാലം',sun:'ഉദയം, അസ്തമയം',all:'എല്ലാ മാസവും',note:'കുറിപ്പ് (ക്ഷേത്രം, പൂജ)',cal:'Google Calendar',help:'സഹായം, സ്വകാര്യത',intro:'ദിവസങ്ങൾ തിരഞ്ഞെടുത്ത് ഓർമ്മിപ്പിക്കുക തൊടുക. ',types:S('കൃഷ്ണ അഷ്ടമി,സങ്കടഹര ചതുർത്ഥി,മാസ നക്ഷത്രം,ചന്ദ്രാഷ്ടമം'),krishna:'കൃഷ്ണപക്ഷ',shukla:'ശുക്ലപക്ഷ',loading:'കണക്കാക്കുന്നു…',none:'ദിവസങ്ങളില്ല. മറ്റൊരു മാസം തിരഞ്ഞെടുക്കുക.',
+n:S('അശ്വതി,ഭരണി,കാർത്തിക,രോഹിണി,മകയിരം,തിരുവാതിര,പുണർതം,പൂയം,ആയില്യം,മകം,പൂരം,ഉത്രം,അത്തം,ചിത്തിര,ചോതി,വിശാഖം,അനിഴം,തൃക്കേട്ട,മൂലം,പൂരാടം,ഉത്രാടം,തിരുവോണം,അവിട്ടം,ചതയം,പൂരുരുട്ടാതി,ഉത്രട്ടാതി,രേവതി'),
+r:S('മേടം,ഇടവം,മിഥുനം,കർക്കടകം,ചിങ്ങം,കന്നി,തുലാം,വൃശ്ചികം,ധനു,മകരം,കുംഭം,മീനം'),
+m:S('ചിത്തിരൈ,വൈകാശി,ആനി,ആടി,ആവണി,പുരട്ടാശി,ഐപ്പശി,കാർത്തിഗൈ,മാർഗഴി,തൈ,മാശി,പങ്കുനി'),
+t:S('പ്രഥമ,ദ്വിതീയ,തൃതീയ,ചതുർത്ഥി,പഞ്ചമി,ഷഷ്ഠി,സപ്തമി,അഷ്ടമി,നവമി,ദശമി,ഏകാദശി,ദ്വാദശി,ത്രയോദശി,ചതുർദശി,പൗർണ്ണമി,അമാവാസി')},
+{title:'Panchangam Reminder',today:'Today',next:'Coming dates',nak:'Nakshatram',tithi:'Tithi',rahu:'Rahu kalam',yama:'Yamagandam',kuli:'Kuligai',sun:'Sunrise, sunset',all:'All Tamil months',note:'Note (temple, pooja)',cal:'Google Calendar',help:'Help and privacy',intro:'Choose your events, then tap Remind me. ',types:S('Theipirai Ashtami,Sankatahara Chaturthi,Monthly nakshatram,Chandrashtamam'),krishna:'Theipirai',shukla:'Valarpirai',loading:'Calculating…',none:'No dates. Choose another month.',
+n:S('Ashwini,Bharani,Karthigai,Rohini,Mirugasirisham,Thiruvathirai,Punarpoosam,Poosam,Ayilyam,Magam,Pooram,Uthiram,Hastham,Chithirai,Swathi,Visakam,Anusham,Kettai,Moolam,Pooradam,Uthiradam,Thiruvonam,Avittam,Sadayam,Poorattathi,Uthirattathi,Revathi'),
+r:S('Mesham,Rishabam,Mithunam,Kadagam,Simmam,Kanni,Thulam,Viruchigam,Dhanusu,Magaram,Kumbam,Meenam'),
+m:S('Chithirai,Vaikasi,Aani,Aadi,Aavani,Purattasi,Aippasi,Karthigai,Margazhi,Thai,Maasi,Panguni'),
+t:S('Prathamai,Dwitiyai,Tritiyai,Chaturthi,Panchami,Sashti,Saptami,Ashtami,Navami,Dasami,Ekadasi,Dwadasi,Trayodasi,Chaturdasi,Pournami,Amavasai')}];
+const HELP=['இது Lahiri அயனாம்ச திருக்கணித கணக்கு. உங்கள் பஞ்சாங்கத்துடன் சரிபார்க்கவும். நினைவூட்டல்கள், அமைப்புகள் இந்த உலாவியில் மட்டும் சேமிக்கப்படும். WhatsApp தொட்டால் நிகழ்வு விவரம் அந்தச் சேவைக்குச் செல்லும். உதவிக்கு Claude உரையாடலில் கேளுங்கள்.','ഇത് ലാഹിരി അയനാംശം ഉപയോഗിച്ചുള്ള ദൃഗ്ഗണിതമാണ്. നിങ്ങളുടെ പഞ്ചാംഗവുമായി ഒത്തുനോക്കുക. ഓർമ്മപ്പെടുത്തലുകൾ, ക്രമീകരണങ്ങൾ ഈ ബ്രൗസറിൽ മാത്രം സൂക്ഷിക്കുന്നു. WhatsApp തൊട്ടാൽ വിവരം ആ സേവനത്തിലേക്ക് പോകും. സഹായത്തിന് Claude ചാറ്റിൽ ചോദിക്കുക.','Uses Thirukanitha calculation with Lahiri ayanamsa for Paramakudi. Check dates against your panchangam. Reminders and settings stay in this browser. Tapping WhatsApp sends the event details to that service. For help, ask in your Claude chat.'];
+const DAY=864e5,IST=198e5,norm=x=>(x%360+360)%360;
+let lang=0,run=0,days=[];
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const moon=d=>Astronomy.EclipticGeoMoon(d).lon,sun=d=>Astronomy.SunPosition(d).elon;
+const sid=(lon,d)=>norm(lon-(23.853+.01397*(d-Date.UTC(2000,0,1,12))/(DAY*365.25)));
+const tithi=d=>Math.floor(norm(moon(d)-sun(d))/12),nak=d=>Math.floor(sid(moon(d),d)/(40/3)),rasi=d=>Math.floor(sid(moon(d),d)/30);
+let obs;
+const rise=(b,dir,from)=>Astronomy.SearchRiseSet(b,obs,dir,from,1.2).date;
+const fmt=(d,o)=>new Intl.DateTimeFormat(['ta-IN','ml-IN','en-IN'][lang],Object.assign({timeZone:'Asia/Kolkata'},o)).format(d);
+const time=d=>fmt(d,{hour:'numeric',minute:'2-digit'}),full=d=>fmt(d,{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const tname=i=>{const l=L[lang];return i==14?l.t[14]:i==29?l.t[15]:(i<15?l.shukla:l.krishna)+' '+l.t[i%15]};
+const start=Math.floor((Date.now()+IST)/DAY)*DAY-IST;
+function makeDay(i){const m=new Date(start+i*DAY),up=rise(Astronomy.Body.Sun,1,m),dn=rise(Astronomy.Body.Sun,-1,up);
+return{m,up,dn,month:Math.floor(sid(sun(dn),dn)/30)}}
+function today(){const l=L[lang],d=days[0],w=new Date(+d.m+IST).getUTCDay(),part=(d.dn-d.up)/8;
+const span=a=>{const s=+d.up+a[w]*part;return time(s)+' – '+time(s+part)};
+$('today').innerHTML=[[l.nak,l.n[nak(d.up)]],[l.tithi,tname(tithi(d.up))],[l.rahu,span([7,1,6,4,5,3,2])],[l.yama,span([4,3,2,1,0,6,5])],[l.kuli,span([6,5,4,3,2,1,0])],[l.sun,time(d.up)+', '+time(d.dn)]].map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')}
+const X=[
+{en:['Theipirai Ashtami','தேய்பிறை அஷ்டமி','കൃഷ്ണ അഷ്ടമി'],t:[22],at:'dn'},
+{en:['Sankatahara Chaturthi','சங்கடஹர சதுர்த்தி','സങ്കടഹര ചതുർത്ഥി'],t:[18],at:'moon'},
+{en:['Monthly nakshatram','மாத நட்சத்திரம்','മാസ നക്ഷത്രം'],star:1},
+{en:['Chandrashtamam','சந்திராஷ்டமம்','ചന്ദ്രാഷ്ടമം'],cha:1},
+{en:['Pradosham','பிரதோஷம்','പ്രദോഷം'],t:[12,27],at:'dn'},
+{en:['Ekadasi','ஏகாதசி','ഏകാദശി'],t:[10,25],at:'up'},
+{en:['Pournami','பௌர்ணமி','പൗർണ്ണമി'],t:[14],at:'dn'},
+{en:['Amavasai','அமாவாசை','അമാവാസി'],t:[29],at:'noon'},
+{en:['Valarpirai Chaturthi','வளர்பிறை சதுர்த்தி','വിനായക ചതുർത്ഥി (ശുക്ല)'],t:[3],at:'noon'},
+{en:['Valarpirai Sashti','வளர்பிறை சஷ்டி','ശുക്ല ഷഷ്ഠി'],t:[5],at:'noon'},
+{en:['Maadha Sivarathri','மாத சிவராத்திரி','മാസ ശിവരാത്രി'],t:[28],at:'night'},
+{en:['Krithigai','கிருத்திகை','കാർത്തിക'],n:2},
+{en:['Thiruvonam','திருவோணம்','തിരുവോണം'],n:21}];
+const U=[['My reminders','Choose my events','Reminder settings (set these, then tap Remind me)','Remind me','Remove','Done','No reminders yet.','This date only','Every time','Every time in this Tamil month','Same day','One day before','Bell','Soft chime','No sound'],
+['என் நினைவூட்டல்கள்','என் நிகழ்வுகளைத் தேர்வு செய்','நினைவூட்டல் அமைப்பு (அமைத்து, நினைவூட்டு தொடவும்)','நினைவூட்டு','நீக்கு','முடிந்தது','நினைவூட்டல் இல்லை.','இந்த நாள் மட்டும்','ஒவ்வொரு முறையும்','இந்தத் தமிழ் மாதத்தில் மட்டும்','அதே நாள்','முதல் நாள்','மணி','மென்மையான ஒலி','ஒலி இல்லை'],
+['എന്റെ ഓർമ്മപ്പെടുത്തലുകൾ','എന്റെ ദിവസങ്ങൾ തിരഞ്ഞെടുക്കുക','ക്രമീകരണം (സജ്ജമാക്കി, ഓർമ്മിപ്പിക്കുക തൊടുക)','ഓർമ്മിപ്പിക്കുക','നീക്കുക','കഴിഞ്ഞു','ഒന്നുമില്ല.','ഈ ദിവസം മാത്രം','എല്ലാ തവണയും','ഈ തമിഴ് മാസത്തിൽ മാത്രം','അതേ ദിവസം','തലേദിവസം','മണി','മൃദു ശബ്ദം','ശബ്ദമില്ല']];
+const load=(k,d)=>{try{return JSON.parse(get(k))||d}catch(e){return d}};
+let sel=load('sel',[0,1]),rem=load('rem',[]),seen=load('seen',[]),ac;
+const cache={},gd=d=>new Date(+d+IST).toISOString().slice(0,10).replace(/-/g,'');
+function occ(id){if(cache[id])return cache[id];const[i,p]=id.split(':').map(Number),x=X[i],out=[];
+if(x.cha){const t=(p+7)%12;let on=null;for(let h=0;h<366*24;h++){const d=new Date(start+h*36e5),is=rasi(d)==t;if(is&&!on)on=d;if(!is&&on){out.push({id,s:on,e:d,day:days[Math.min(365,Math.floor((on-start)/DAY))]});on=null}}}
+else{const star=x.star?p:x.n,isN=star!==undefined,f=isN?nak:tithi,size=isN?27:30;
+for(const t of isN?[star]:x.t){const times=[],val=k=>{const d=days[k],a=x.at;times[k]=a=='dn'?d.dn:a=='moon'?rise(Astronomy.Body.Moon,1,d.dn):a=='noon'?new Date((+d.up+ +d.dn)/2):a=='night'?new Date((+d.dn+ +d.up+DAY)/2):d.up;return f(times[k])};
+const v=days.slice(0,366).map((_,k)=>val(k));let last=-9;
+for(let k=0;k<365;k++)if((v[k]==t||(v[k]==(t+size-1)%size&&v[k+1]==(t+1)%size))&&k-last>2){out.push({id,s:days[k].up,day:days[k],m:x.at=='moon'?times[k]:null});last=k}}}
+return cache[id]=out.sort((a,b)=>a.s-b.s)}
+const key=i=>X[i].star?i+':'+$('star').value:X[i].cha?i+':'+$('rasi').value:String(i);
+const name=id=>{const[i,p]=id.split(':').map(Number),l=L[lang];return X[i].en[lang==0?1:lang==1?2:0]+(X[i].star?' – '+l.n[p]:X[i].cha?' – '+l.r[p]:'')};
+const when=e=>e.e?`${full(e.s)} ${time(e.s)} – ${full(e.e)} ${time(e.e)}`:full(e.s)+(e.m?' · 🌙 '+time(e.m):'');
+const wa=t=>`<a target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(t)}">WhatsApp</a>`;
+let shown=[];
+function show(){const l=L[lang],u=U[lang],id=++run;$('list').textContent=l.loading;
+setTimeout(()=>{if(id!=run)return;const mo=$('month').value;
+shown=sel.flatMap(i=>occ(key(i))).filter(e=>mo===''||e.day.month==mo).sort((a,b)=>a.s-b.s);
+$('list').innerHTML=shown.map((e,k)=>`<div class="ev"><b>${name(e.id)}</b><small>${when(e)} · ${l.m[e.day.month]}</small><button data-add="${k}">${u[3]}</button>${wa(name(e.id)+'\n'+when(e)+'\n'+$('note').value)}</div>`).join('')||(sel.length?l.none:U[lang][1])},30)}
+function mine(){const u=U[lang],l=L[lang];$('mine').innerHTML=rem.map((r,k)=>`<div class="ev"><b>${name(r.id)}</b><small>${r.rep==0?r.label:r.rep==1?u[8]:l.m[r.month]+': '+u[8]} · ${r.before==0?u[10]:r.before==1?u[11]:r.before+' '+['நாள் முன்','ദിവസം മുമ്പ്','days before'][lang]} ${r.at}</small><small id="n${k}"></small><button data-del="${k}">${u[4]}</button></div>`).join('')||u[6];
+rem.forEach((r,k)=>$('n'+k).textContent=r.note)}
+function beep(tone){if(tone==2||!ac)return;[0,.7,1.4].forEach(w=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+w;o.frequency.value=tone==0?880:523;g.gain.setValueAtTime(tone==0?.4:.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.6)})}
+let ringing='';
+function check(){const now=Date.now(),due=[];
+for(const r of rem)for(const e of occ(r.id)){const d=gd(e.s);if(r.rep==0&&d!=r.date)continue;if(r.rep==2&&e.day.month!=r.month)continue;
+const[h,m]=r.at.split(':'),t=Math.floor((+e.s+IST)/DAY)*DAY-IST-r.before*DAY+h*36e5+m*6e4,k=r.id+d+r.at+r.before;
+if(now>=t&&now<t+DAY*(1+r.before)&&!seen.includes(k))due.push({r,e,k})}
+const sig=due.map(x=>x.k).join();if(sig==ringing)return;ringing=sig;if(due.length)beep(due[0].r.tone);
+$('due').innerHTML=due.map((x,i)=>`<div class="ev"><b>🔔 ${name(x.r.id)}</b><small>${when(x.e)}</small><p></p><button data-ok="${x.k}">${U[lang][5]}</button>${wa(name(x.r.id)+'\n'+when(x.e)+'\n'+x.r.note)}</div>`).join('');
+[...$('due').querySelectorAll('p')].forEach((p,i)=>p.textContent=due[i].r.note)}
+document.addEventListener('click',ev=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}
+const d=ev.target.dataset||{};
+if(d.add){const e=shown[d.add];rem.push({id:e.id,rep:+$('rep').value,month:e.day.month,date:gd(e.s),label:full(e.s),before:Math.min(60,Math.max(0,Math.floor(+$('before').value||0))),at:$('at').value||'06:00',tone:+$('tone').value,note:$('note').value});ev.target.textContent='✓'}
+else if(d.del)rem.splice(d.del,1);else if(d.ok){seen=seen.concat(d.ok).slice(-200);put('seen',JSON.stringify(seen))}else return;
+put('rem',JSON.stringify(rem));mine();ringing=null;check()});
+const opts=(el,a,v)=>{el.innerHTML=a.map((x,i)=>`<option value="${i}">${x}</option>`).join('');el.value=v};
+function labels(){const l=L[lang],u=U[lang];document.documentElement.lang=['ta','ml','en'][lang];
+$('title').textContent=l.title;$('date').textContent=full(start)+' · Paramakudi';$('intro').textContent=l.intro;
+$('hToday').textContent=l.today;$('hNext').textContent=l.next;$('nl').textContent=l.note;$('hHelp').textContent=l.help;$('help').textContent=HELP[lang];
+$('hMine').textContent=u[0];$('hPick').textContent=u[1];$('hSet').textContent=u[2];
+const keep=(id,a,d)=>opts($(id),a,$(id).value||d);
+keep('star',l.n,get('star')||0);keep('qs',l.n,get('star')||13);keep('rasi',l.r,get('rasi')||0);keep('rep',u.slice(7,10),0);keep('tone',u.slice(12,15),get('tone')||0);
+$('boxes').innerHTML=X.map((x,i)=>`<label><input type="checkbox" value="${i}" ${sel.includes(i)?'checked':''}> ${x.en[lang==0?1:lang==1?2:0]}</label>`).join('');
+const mo=$('month').value;$('month').innerHTML=`<option value="">${l.all}</option>`+l.m.map((x,i)=>`<option value="${i}">${x}</option>`).join('');$('month').value=mo}
+function theme(v){v?document.documentElement.dataset.theme=v:delete document.documentElement.dataset.theme;$('theme').value=v}
+try{obs=new Astronomy.Observer(9.546,78.591,50);
+for(let i=0;i<366;i++)days.push(makeDay(i));
+lang=+(get('lang')||0);$('lang').value=lang;theme(get('theme')||'');$('note').value=get('note')||'';
+labels();today();show();mine();check();
+$('qb').onclick=()=>{const p=$('qs').value,id='2:'+p;$('star').value=p;put('star',p);
+if(!sel.includes(2)){sel.push(2);put('sel',JSON.stringify(sel))}
+const before=Math.min(60,Math.max(0,Math.floor(+$('before').value||0))),at=$('at').value||'06:00';
+if(!rem.some(r=>r.id==id&&r.rep==1&&r.before==before&&r.at==at)){rem.push({id,rep:1,before,at,tone:+$('tone').value,note:$('note').value});put('rem',JSON.stringify(rem))}
+$('month').value='';labels();show();mine();ringing=null;check();
+$('qm').textContent='✓ '+name(id)+': '+occ(id).slice(0,3).map(e=>full(e.s)).join(', ')};setInterval(check,2e4);
+$('lang').onchange=e=>{lang=+e.target.value;put('lang',lang);labels();today();show();mine();ringing=null;check()};
+$('theme').onchange=e=>{theme(e.target.value);put('theme',e.target.value)};
+$('boxes').onchange=()=>{sel=[...$('boxes').querySelectorAll(':checked')].map(c=>+c.value);put('sel',JSON.stringify(sel));show()};
+for(const k of['star','rasi'])$(k).onchange=e=>{put(k,e.target.value);show()};
+$('tone').onchange=e=>{put('tone',e.target.value);beep(+e.target.value)};
+$('month').onchange=show;
+$('note').onchange=e=>{put('note',e.target.value);show()};
+}catch(e){$('intro').textContent='Could not calculate. Check your internet connection and reload. ('+e.message+')'}
+</script>
+<script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script>
+<script src="config.js"></script><script src="app.js"></script>
+</body>
+</html>
