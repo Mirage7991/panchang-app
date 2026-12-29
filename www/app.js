@@ -47,7 +47,7 @@ card(`<summary>Feedback, suggestion, help request</summary><select id="ftype"><o
 card(`<summary>Help</summary><p><b>No notification?</b> Allow notifications, set battery to Unrestricted and do not force stop the app.</p><p><b>New phone?</b> Sign in with the same account; your reminders load automatically.</p><p><b>Dates differ?</b> This app uses Thirukanitha with Lahiri ayanamsa. Check your panchangam.</p>`);
 card(`<summary>Delete account</summary><p>Deletes your login and cloud data permanently. Reminders on this phone stay.</p><button id="del">Delete my account</button><p id="dmsg" role="status"></p>`);
 $('fsend').onclick=async()=>{const text=$('ftext').value.trim();if(!user)return $('fmsg').textContent='Please log in first.';if(!text)return;
-$('fmsg').textContent='Sending…';try{await db.collection('feedback').add({type:$('ftype').value,text,email:user.email,uid:user.uid,at:new Date().toISOString()});$('ftext').value='';$('fmsg').textContent='Sent. Thank you.'}catch(e){$('fmsg').textContent=e.message}};
+$('fmsg').textContent='Sending…';try{await db.collection('feedback').add({type:$('ftype').value,text,email:user.email,uid:user.uid,at:new Date().toISOString()});$('ftext').value='';$('fmsg').textContent='Sent. Thank you.'}catch(e){$('fmsg').textContent=e.code=='permission-denied'?'Not sent: publish the new firestore.rules in Firebase, then try again.':'Not sent: '+e.message}};
 let sure=false;$('del').onclick=async()=>{const m=t=>$('dmsg').textContent=t;if(!user)return m('You are not logged in.');
 if(Date.now()-Date.parse(user.metadata.lastSignInTime)>24e4)return m('For safety, log out, log in again, then delete within 4 minutes.');
 if(!sure){sure=true;return m('Tap the button again to delete permanently.')}

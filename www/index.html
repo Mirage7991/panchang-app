@@ -106,6 +106,7 @@ const X=[
 const U=[['My reminders','Choose my events','Reminder settings (set these, then tap Remind me)','Remind me','Remove','Done','No reminders yet.','This date only','Every time','Every time in this Tamil month','Same day','One day before','Bell','Soft chime','No sound'],
 ['என் நினைவூட்டல்கள்','என் நிகழ்வுகளைத் தேர்வு செய்','நினைவூட்டல் அமைப்பு (அமைத்து, நினைவூட்டு தொடவும்)','நினைவூட்டு','நீக்கு','முடிந்தது','நினைவூட்டல் இல்லை.','இந்த நாள் மட்டும்','ஒவ்வொரு முறையும்','இந்தத் தமிழ் மாதத்தில் மட்டும்','அதே நாள்','முதல் நாள்','மணி','மென்மையான ஒலி','ஒலி இல்லை'],
 ['എന്റെ ഓർമ്മപ്പെടുത്തലുകൾ','എന്റെ ദിവസങ്ങൾ തിരഞ്ഞെടുക്കുക','ക്രമീകരണം (സജ്ജമാക്കി, ഓർമ്മിപ്പിക്കുക തൊടുക)','ഓർമ്മിപ്പിക്കുക','നീക്കുക','കഴിഞ്ഞു','ഒന്നുമില്ല.','ഈ ദിവസം മാത്രം','എല്ലാ തവണയും','ഈ തമിഴ് മാസത്തിൽ മാത്രം','അതേ ദിവസം','തലേദിവസം','മണി','മൃദു ശബ്ദം','ശബ്ദമില്ല']];
+U.push(U.shift());
 const load=(k,d)=>{try{return JSON.parse(get(k))||d}catch(e){return d}};
 let sel=load('sel',[0,1]),rem=load('rem',[]),seen=load('seen',[]),ac;
 const cache={},gd=d=>new Date(+d+IST).toISOString().slice(0,10).replace(/-/g,'');
@@ -171,6 +172,6 @@ $('note').onchange=e=>{put('note',e.target.value);show()};
 }catch(e){$('intro').textContent='Could not calculate. Check your internet connection and reload. ('+e.message+')'}
 </script>
 <script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script>
-<script src="config.js"></script><script src="app.js"></script><script src="ui.js"></script>
+<script src="config.js"></script><script src="app.js"></script><script src="ui.js"></script><script src="add.js"></script>
 </body>
 </html>
