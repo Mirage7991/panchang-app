@@ -14,7 +14,7 @@ nav button{flex:1;border:0;margin:0;padding:4px;font-size:.8rem}nav button[aria-
 .track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.slide{flex:0 0 100%;scroll-snap-align:start;padding:40px 12px}.slide b{display:block;font-size:4rem}
 .gate .go,.gate #gg,.gate .skip{width:100%;margin:8px 0}#out{display:${window.FIREBASE_CONFIG?.apiKey?'inline-block':'none'}}.gate #out{display:none}`));
 const main=q('main');
-const pages=['🪔 Today','📅 Events','🔔 Reminders','👤 Profile'].map(()=>el('section'));
+const pages=['🪔 Today','📅 Events','🔔 Reminders','👤 Profile','Calendar'].map(()=>el('section'));
 const card=(page,...nodes)=>{const c=el('div','card');c.append(...nodes.filter(Boolean));pages[page].append(c);return c};
 const row=id=>$(id).closest('.row');
 const prefs=row('lang'),help=[...main.querySelectorAll(':scope>details')].find(d=>d.querySelector('#help'));
@@ -24,19 +24,20 @@ card(1,$('chooser'));
 const set=el('details','',''),sum=el('summary');sum.append($('hSet'));
 set.append(sum,row('rep'),$('before').closest('p'),row('at'),$('nl').closest('p'));card(1,set);
 card(1,$('hNext'),q('label[for=month]'),row('month'));pages[1].append($('list'));
-card(2,q('label[for=qs]').closest('p'),row('qs'),$('qm'));pages[2].append($('hMine'),$('mine'));
-card(3,prefs);if(box){box.open=true;card(3,box)}card(3,help);
-main.querySelectorAll(':scope>details').forEach(d=>card(3,d));
+card(3,q('label[for=qs]').closest('p'),row('qs'),$('qm'));pages[3].append($('hMine'),$('mine'));
+card(4,prefs);if(box){box.open=true;card(4,box)}card(4,help);
+main.querySelectorAll(':scope>details').forEach(d=>card(4,d));
 const nav=el('nav');
 const tab=i=>{pages.forEach((p,k)=>p.hidden=k!=i);[...nav.children].forEach((b,k)=>b.setAttribute('aria-current',k==i));scrollTo(0,0)};
-['🪔<br>Today','📅<br>Events','🔔<br>Reminders','👤<br>Profile'].forEach((t,i)=>{const b=el('button','',t);b.onclick=()=>tab(i);nav.append(b)});
+['🪔<br>Today','📅<br>Events','🗓️<br>Calendar','🔔<br>Reminders','👤<br>Profile'].forEach((t,i)=>{const b=el('button','',t);b.onclick=()=>tab(i);nav.append(b)});
 main.append(...pages);document.body.append(nav);tab(0);
 
 const sys=$('theme').options[0];sys.textContent='Auto';
-const names=[['Today','Events','Reminders','Profile'],['இன்று','நிகழ்வுகள்','நினைவூட்டல்','சுயவிவரம்'],['ഇന്ന്','ദിവസങ്ങൾ','ഓർമ്മ','പ്രൊഫൈൽ']];
-const relabel=()=>[...nav.children].forEach((b,i)=>b.innerHTML=['🪔','📅','🔔','👤'][i]+'<br>'+names[+$('lang').value][i]);
+const names=[['இன்று','நிகழ்வுகள்','நாள்காட்டி','நினைவூட்டல்','சுயவிவரம்'],['ഇന്ന്','ദിവസങ്ങൾ','കലണ്ടർ','ഓർമ്മ','പ്രൊഫൈൽ'],['Today','Events','Calendar','Reminders','Profile']];
+const words=[['⚙️ அமைப்புகள்: மொழி, தோற்றம்','சுயவிவரம், உள்நுழைவு, காப்புப்பிரதி'],['⚙️ ക്രമീകരണം: ഭാഷ, തീം','പ്രൊഫൈൽ, ലോഗിൻ, ബാക്കപ്പ്'],['⚙️ Settings: language and theme','Profile, login, backup']];
+const head=el('h2'),relabel=()=>{const n=+$('lang').value;[...nav.children].forEach((b,i)=>b.innerHTML=['🪔','📅','🗓️','🔔','👤'][i]+'<br>'+names[n][i]);head.textContent=words[n][0];if(box)box.querySelector('summary').textContent=words[n][1]};
 $('lang').addEventListener('change',relabel);relabel();
-pages[3].prepend(el('h2','','⚙️ Settings: language and theme'));
+pages[4].prepend(head);
 if(localStorage.getItem('welcomed'))return;
 const gate=el('div','gate');document.body.append(gate);
 const done=()=>{const a=$('acct');if(a&&gate.contains(a))box.querySelector('summary').after(a,$('msg'));try{localStorage.setItem('welcomed','1')}catch(e){}gate.remove()};

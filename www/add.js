@@ -5,14 +5,18 @@ document.head.append(h('style','',`body{font-size:18px}summary h2{display:inline
 .big .add{width:100%;min-height:60px;font-size:1.2rem;font-weight:700;background:var(--brand);color:var(--on);border:0;margin-top:16px}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.cal button{margin:0;padding:2px;min-height:56px;font-size:1.1rem;border-radius:10px}
 .cal small{display:block;font-size:.7rem;min-height:1.1em}.cal .has{background:var(--line);color:#2d1408;font-weight:700}.cal .sel{outline:3px solid var(--brand)}
+.fab{position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:10;width:60px;height:60px;border-radius:50%!important;padding:0;margin:0;font-size:2.2rem;line-height:1;background:var(--brand);color:var(--on);border:2px solid var(--line);box-shadow:0 4px 12px #0005}
+main{padding-bottom:170px!important}nav button{min-width:0;font-size:.7rem!important}#sys{width:28px;height:28px;min-height:0;vertical-align:middle;margin-right:8px}
 .head{display:flex;justify-content:space-between;align-items:center}.head button{min-width:56px;min-height:56px;font-size:1.4rem;margin:0}`));
+const nav=document.querySelector('nav'),fab=h('button','fab','+');fab.setAttribute('aria-label','Set a reminder');document.body.append(fab);
+const toForm=()=>{nav.children[3].click();document.querySelector('.card.big').scrollIntoView()};fab.onclick=toForm;
 const T={add:['நினைவூட்டல் சேர்','ഓർമ്മ ചേർക്കുക','Set a reminder'],ev:['எந்த நிகழ்வு?','ഏത് ദിവസം?','Which event?'],rep:['எப்போது?','എപ്പോൾ?','How often?'],
 r:[['ஒவ்வொரு மாதமும்','ஒரு தமிழ் மாதத்தில் மட்டும்','அடுத்த முறை மட்டும்'],['എല്ലാ മാസവും','ഒരു തമിഴ് മാസത്തിൽ മാത്രം','അടുത്ത തവണ മാത്രം'],['Every month','Only in one Tamil month','Next time only']],
 mo:['தமிழ் மாதம்','തമിഴ് മാസം','Tamil month'],bf:['எத்தனை நாள் முன்?','എത്ര ദിവസം മുമ്പ്?','Days before'],tm:['நேரம்','സമയം','Time'],btn:['➕ சேர்','➕ ചേർക്കുക','➕ Add'],ok:['சேர்க்கப்பட்டது','ചേർത്തു','Added'],cal:['நாள்காட்டி','കലണ്ടർ','Calendar'],no:['நிகழ்வு இல்லை','ഒന്നുമില്ല','No events']};
 const t=k=>T[k][lang],ids=()=>X.flatMap((x,i)=>x.star?L[lang].n.map((_,n)=>i+':'+n):x.cha?L[lang].r.map((_,n)=>i+':'+n):[String(i)]);
 const opt=(a,v)=>a.map(([k,x])=>`<option value="${k}" ${k==v?'selected':''}>${x}</option>`).join('');
 const old=$('qs').closest('.card'),page=old.parentNode;old.hidden=true;
-const form=h('div','card big'),cal=h('div','card');page.prepend(form);page.append(cal);
+const form=h('div','card big'),cal=h('div','card');page.prepend(form);document.querySelector('main>section:nth-of-type(3)').append(cal);
 function build(){const v=id=>$(id)?.value;const a=v('aev'),r=v('arep'),m=v('amo'),b=v('abf'),tm=v('atm');
 form.innerHTML=`<h2>🔔 ${t('add')}</h2><label for="aev">${t('ev')}</label><select id="aev">${opt(ids().map(i=>[i,name(i)]),a||'0')}</select>
 <label for="arep">${t('rep')}</label><select id="arep">${opt(t('r').map((x,i)=>[[1,2,0][i],x]),r||1)}</select>
@@ -43,8 +47,11 @@ const day=new Date(first+(picked-1)*DAY-IST+DAY/2);
 cal.innerHTML=`<h2>📅 ${t('cal')}</h2><div class="head"><button data-go="-1" aria-label="Previous month">‹</button><b>${fmt(day,{month:'long',year:'numeric'})}</b><button data-go="1" aria-label="Next month">›</button></div><div class="cal">${cells}</div><h2>${full(day)}</h2>`+
 ((found[picked]||[]).map(id=>`<div class="ev"><b>${name(id)}</b><br><button data-use="${id}">🔔 ${t('add')}</button></div>`).join('')||`<p>${t('no')}</p>`)}
 cal.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-if(d.go){const x=new Date(Date.UTC(y,m+ +d.go,1));y=x.getUTCFullYear();m=x.getUTCMonth();picked=1;draw()}else if(d.n){picked=+d.n;draw()}else if(d.use){$('aev').value=d.use;form.scrollIntoView()}};
+if(d.go){const x=new Date(Date.UTC(y,m+ +d.go,1));y=x.getUTCFullYear();m=x.getUTCMonth();picked=1;draw()}else if(d.n){picked=+d.n;draw()}else if(d.use){$('aev').value=d.use;toForm()}};
 build();draw();
+const pc=h('div','card big','<label for="place">📍 ஊர் / സ്ഥലം / Place</label><select id="place"></select>');
+document.querySelector('main>section:nth-of-type(5)').children[1].before(pc);
+$('place').innerHTML=opt(PL.map(p=>[p[0],p[0]]),place[0]);$('place').onchange=e=>{put('place',e.target.value);location.reload()};
 $('lang').addEventListener('change',()=>{build();draw()});$('boxes').addEventListener('change',draw);
 document.querySelector('nav').children[2].addEventListener('click',draw);
 })();
