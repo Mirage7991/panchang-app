@@ -1,4 +1,5 @@
 (()=>{
+document.head.insertAdjacentHTML('beforeend','<style>#acct [hidden]{display:none!important}nav button{overflow-wrap:anywhere;line-height:1.2}</style>');
 const KEYS=['lang','theme','note','sel','rem','star','rasi','tone','dp','sysTone'];
 const LS=localStorage,snap=()=>JSON.stringify(Object.fromEntries(KEYS.map(k=>[k,LS.getItem(k)])));
 const box=document.createElement('details');
@@ -38,7 +39,7 @@ const go=f=>a[f]($('em').value.trim(),$('pw').value).catch(e=>say(e.message));
 $('in').onclick=()=>go('signInWithEmailAndPassword');$('up').onclick=()=>go('createUserWithEmailAndPassword');$('out').onclick=async()=>{await window.Capacitor?.Plugins?.FirebaseAuthentication?.signOut();a.signOut()};
 $('gg').onclick=async()=>{const F=window.Capacitor?.Plugins?.FirebaseAuthentication;if(!F)return say('Google sign-in works only in the Android app.');
 try{const r=await F.signInWithGoogle();await a.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(r.credential.idToken))}catch(e){say(e.message)}};
-a.onAuthStateChanged(async u=>{user=u;if(!u)return say('You can use the app without login.');
+a.onAuthStateChanged(async u=>{user=u;['gg','em','pw','in','up'].forEach(i=>$(i).hidden=!!u);$('out').hidden=!u;$('pw').value='';if(!u)return say('You can use the app without login.');
 try{const c=(await db.doc('users/'+u.uid).get()).data();if(c&&LS.synced!=u.uid){LS.synced=u.uid;const o=JSON.parse(c.data),have=JSON.parse(o.rem||'[]'),keys=new Set(have.map(r=>JSON.stringify(r)));o.rem=JSON.stringify(have.concat(JSON.parse(LS.rem||'[]').filter(r=>!keys.has(JSON.stringify(r)))));apply(JSON.stringify(o),Date.now())}
 else{LS.synced=u.uid;if(c&&c.upd>(+LS.upd||0))apply(c.data,c.upd);else push()}}catch(e){say(e.message)}})}
 else $('acct').hidden=true;
