@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "31827105885",
+    "project_id": "panchangam-21d0e",
+    "storage_bucket": "panchangam-21d0e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:31827105885:android:03f9276beb73f0e61f95b4",
+        "android_client_info": {
+          "package_name": "in.vishnu.panchang"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "31827105885-2ve615mf2286his046k99t34udq98lvr.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "in.vishnu.panchang",
+            "certificate_hash": "3770f79bcd3b28048cf15896951c6a67dbe2b045"
+          }
+        },
+        {
+          "client_id": "31827105885-joa55k08msm776kpc1sq4m6aqr4dgnen.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC-0iS-oI_XLtAZqVoVtNyzUFSx7B5frnI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "31827105885-joa55k08msm776kpc1sq4m6aqr4dgnen.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
