@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Panchangam Reminder</title>
+<title>Subha Naal</title>
 <meta name="claude:search" content="A Tamil panchangam calculator for Paramakudi showing today’s nakshatram, tithi, Rahu kalam and Kuligai, plus upcoming Ashtami, Sankatahara Chaturthi and Chandrashtamam dates with in-app reminders and WhatsApp sharing, in Tamil, Malayalam and English.">
 <script src="astronomy.browser.min.js"></script>
 <style>
@@ -56,17 +56,17 @@ a{display:inline-block;color:var(--ink);border:1px solid var(--line);border-radi
 <script>
 const $=id=>document.getElementById(id),S=s=>s.split(',');
 const L=[
-{title:'பஞ்சாங்க நினைவூட்டல்',today:'இன்று',next:'வரும் நாட்கள்',nak:'நட்சத்திரம்',tithi:'திதி',rahu:'ராகு காலம்',yama:'எமகண்டம்',kuli:'குளிகை',sun:'சூரிய உதயம், அஸ்தமனம்',all:'எல்லா மாதங்களும்',note:'குறிப்பு (கோவில், பூஜை)',cal:'Google Calendar',help:'உதவி, தனியுரிமை',intro:'உங்கள் நிகழ்வுகளைத் தேர்ந்து, நினைவூட்டு தொடவும். ',types:S('தேய்பிறை அஷ்டமி,சங்கடஹர சதுர்த்தி,மாத நட்சத்திரம்,சந்திராஷ்டமம்'),krishna:'தேய்பிறை',shukla:'வளர்பிறை',loading:'கணக்கிடுகிறது…',none:'நாட்கள் இல்லை. வேறு மாதத்தைத் தேர்வு செய்யவும்.',
+{title:'சுப நாள்',today:'இன்று',next:'வரும் நாட்கள்',nak:'நட்சத்திரம்',tithi:'திதி',rahu:'ராகு காலம்',yama:'எமகண்டம்',kuli:'குளிகை',sun:'சூரிய உதயம், அஸ்தமனம்',all:'எல்லா மாதங்களும்',note:'குறிப்பு (கோவில், பூஜை)',cal:'Google Calendar',help:'உதவி, தனியுரிமை',intro:'உங்கள் நிகழ்வுகளைத் தேர்ந்து, நினைவூட்டு தொடவும். ',types:S('தேய்பிறை அஷ்டமி,சங்கடஹர சதுர்த்தி,மாத நட்சத்திரம்,சந்திராஷ்டமம்'),krishna:'தேய்பிறை',shukla:'வளர்பிறை',loading:'கணக்கிடுகிறது…',none:'நாட்கள் இல்லை. வேறு மாதத்தைத் தேர்வு செய்யவும்.',
 n:S('அஸ்வினி,பரணி,கார்த்திகை,ரோகிணி,மிருகசீரிஷம்,திருவாதிரை,புனர்பூசம்,பூசம்,ஆயில்யம்,மகம்,பூரம்,உத்திரம்,ஹஸ்தம்,சித்திரை,சுவாதி,விசாகம்,அனுஷம்,கேட்டை,மூலம்,பூராடம்,உத்திராடம்,திருவோணம்,அவிட்டம்,சதயம்,பூரட்டாதி,உத்திரட்டாதி,ரேவதி'),
 r:S('மேஷம்,ரிஷபம்,மிதுனம்,கடகம்,சிம்மம்,கன்னி,துலாம்,விருச்சிகம்,தனுசு,மகரம்,கும்பம்,மீனம்'),
 m:S('சித்திரை,வைகாசி,ஆனி,ஆடி,ஆவணி,புரட்டாசி,ஐப்பசி,கார்த்திகை,மார்கழி,தை,மாசி,பங்குனி'),
 t:S('பிரதமை,துவிதியை,திருதியை,சதுர்த்தி,பஞ்சமி,சஷ்டி,சப்தமி,அஷ்டமி,நவமி,தசமி,ஏகாதசி,துவாதசி,திரயோதசி,சதுர்த்தசி,பௌர்ணமி,அமாவாசை')},
-{title:'പഞ്ചാംഗ ഓർമ്മപ്പെടുത്തൽ',today:'ഇന്ന്',next:'വരുന്ന ദിവസങ്ങൾ',nak:'നക്ഷത്രം',tithi:'തിഥി',rahu:'രാഹുകാലം',yama:'യമഗണ്ഡം',kuli:'ഗുളികകാലം',sun:'ഉദയം, അസ്തമയം',all:'എല്ലാ മാസവും',note:'കുറിപ്പ് (ക്ഷേത്രം, പൂജ)',cal:'Google Calendar',help:'സഹായം, സ്വകാര്യത',intro:'ദിവസങ്ങൾ തിരഞ്ഞെടുത്ത് ഓർമ്മിപ്പിക്കുക തൊടുക. ',types:S('കൃഷ്ണ അഷ്ടമി,സങ്കടഹര ചതുർത്ഥി,മാസ നക്ഷത്രം,ചന്ദ്രാഷ്ടമം'),krishna:'കൃഷ്ണപക്ഷ',shukla:'ശുക്ലപക്ഷ',loading:'കണക്കാക്കുന്നു…',none:'ദിവസങ്ങളില്ല. മറ്റൊരു മാസം തിരഞ്ഞെടുക്കുക.',
+{title:'ശുഭ നാൾ',today:'ഇന്ന്',next:'വരുന്ന ദിവസങ്ങൾ',nak:'നക്ഷത്രം',tithi:'തിഥി',rahu:'രാഹുകാലം',yama:'യമഗണ്ഡം',kuli:'ഗുളികകാലം',sun:'ഉദയം, അസ്തമയം',all:'എല്ലാ മാസവും',note:'കുറിപ്പ് (ക്ഷേത്രം, പൂജ)',cal:'Google Calendar',help:'സഹായം, സ്വകാര്യത',intro:'ദിവസങ്ങൾ തിരഞ്ഞെടുത്ത് ഓർമ്മിപ്പിക്കുക തൊടുക. ',types:S('കൃഷ്ണ അഷ്ടമി,സങ്കടഹര ചതുർത്ഥി,മാസ നക്ഷത്രം,ചന്ദ്രാഷ്ടമം'),krishna:'കൃഷ്ണപക്ഷ',shukla:'ശുക്ലപക്ഷ',loading:'കണക്കാക്കുന്നു…',none:'ദിവസങ്ങളില്ല. മറ്റൊരു മാസം തിരഞ്ഞെടുക്കുക.',
 n:S('അശ്വതി,ഭരണി,കാർത്തിക,രോഹിണി,മകയിരം,തിരുവാതിര,പുണർതം,പൂയം,ആയില്യം,മകം,പൂരം,ഉത്രം,അത്തം,ചിത്തിര,ചോതി,വിശാഖം,അനിഴം,തൃക്കേട്ട,മൂലം,പൂരാടം,ഉത്രാടം,തിരുവോണം,അവിട്ടം,ചതയം,പൂരുരുട്ടാതി,ഉത്രട്ടാതി,രേവതി'),
 r:S('മേടം,ഇടവം,മിഥുനം,കർക്കടകം,ചിങ്ങം,കന്നി,തുലാം,വൃശ്ചികം,ധനു,മകരം,കുംഭം,മീനം'),
 m:S('ചിത്തിരൈ,വൈകാശി,ആനി,ആടി,ആവണി,പുരട്ടാശി,ഐപ്പശി,കാർത്തിഗൈ,മാർഗഴി,തൈ,മാശി,പങ്കുനി'),
 t:S('പ്രഥമ,ദ്വിതീയ,തൃതീയ,ചതുർത്ഥി,പഞ്ചമി,ഷഷ്ഠി,സപ്തമി,അഷ്ടമി,നവമി,ദശമി,ഏകാദശി,ദ്വാദശി,ത്രയോദശി,ചതുർദശി,പൗർണ്ണമി,അമാവാസി')},
-{title:'Panchangam Reminder',today:'Today',next:'Coming dates',nak:'Nakshatram',tithi:'Tithi',rahu:'Rahu kalam',yama:'Yamagandam',kuli:'Kuligai',sun:'Sunrise, sunset',all:'All Tamil months',note:'Note (temple, pooja)',cal:'Google Calendar',help:'Help and privacy',intro:'Choose your events, then tap Remind me. ',types:S('Theipirai Ashtami,Sankatahara Chaturthi,Monthly nakshatram,Chandrashtamam'),krishna:'Theipirai',shukla:'Valarpirai',loading:'Calculating…',none:'No dates. Choose another month.',
+{title:'Subha Naal',today:'Today',next:'Coming dates',nak:'Nakshatram',tithi:'Tithi',rahu:'Rahu kalam',yama:'Yamagandam',kuli:'Kuligai',sun:'Sunrise, sunset',all:'All Tamil months',note:'Note (temple, pooja)',cal:'Google Calendar',help:'Help and privacy',intro:'Choose your events, then tap Remind me. ',types:S('Theipirai Ashtami,Sankatahara Chaturthi,Monthly nakshatram,Chandrashtamam'),krishna:'Theipirai',shukla:'Valarpirai',loading:'Calculating…',none:'No dates. Choose another month.',
 n:S('Ashwini,Bharani,Karthigai,Rohini,Mirugasirisham,Thiruvathirai,Punarpoosam,Poosam,Ayilyam,Magam,Pooram,Uthiram,Hastham,Chithirai,Swathi,Visakam,Anusham,Kettai,Moolam,Pooradam,Uthiradam,Thiruvonam,Avittam,Sadayam,Poorattathi,Uthirattathi,Revathi'),
 r:S('Mesham,Rishabam,Mithunam,Kadagam,Simmam,Kanni,Thulam,Viruchigam,Dhanusu,Magaram,Kumbam,Meenam'),
 m:S('Chithirai,Vaikasi,Aani,Aadi,Aavani,Purattasi,Aippasi,Karthigai,Margazhi,Thai,Maasi,Panguni'),
@@ -174,6 +174,6 @@ $('note').onchange=e=>{put('note',e.target.value);show()};
 }catch(e){$('intro').textContent='Could not calculate. Check your internet connection and reload. ('+e.message+')'}
 </script>
 <script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script>
-<script src="config.js"></script><script src="app.js"></script><script src="ui.js"></script><script src="add.js"></script>
+<script src="config.js"></script><script src="app.js"></script><script src="ui.js"></script><script>window.colorOf=()=>"#b3261e"</script><script src="add.js"></script><script src="apps.js"></script><script src="colors.js"></script>
 </body>
 </html>

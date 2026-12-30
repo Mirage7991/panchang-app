@@ -1,0 +1,21 @@
+(()=>{
+const PAL=['#b3261e','#1565c0','#2e7d32','#6a1b9a','#c25500','#00695c','#ad1457','#5d4037'];
+const saved=()=>{try{return JSON.parse(localStorage.getItem('colors'))||{}}catch(e){return{}}};
+window.colorOf=id=>{const[k,p]=String(id).split(':').map(Number);return saved()[id]||PAL[(k+(p||0))%8]};
+const paint=()=>document.querySelectorAll('.ev').forEach(c=>{const b=c.querySelector('[data-add],[data-del],[data-use]');if(!b)return;const d=b.dataset;
+const id=d.use||(d.add!=null?shown[d.add]?.id:rem[d.del]?.id);if(id!=null)c.style.borderLeft='12px solid '+colorOf(id)});
+new MutationObserver(paint).observe(document.querySelector('main'),{childList:true,subtree:true});
+const form=document.querySelector('.card.big #aev').closest('.card'),row=document.createElement('div');
+const pick=()=>{const id=$('aev').value;row.innerHTML='<label>🎨 '+['நிறம்','നിറം','Colour'][lang]+'</label>'+PAL.map(c=>`<button type="button" data-c="${c}" aria-label="${c}" style="background:${c};width:52px;height:52px;border-radius:50%;margin:4px;border:${colorOf(id)==c?'4px solid var(--ink)':'0'}"></button>`).join('')};
+const place=()=>{form.querySelector('.add').before(row);pick()};
+row.onclick=e=>{const c=e.target.dataset.c;if(!c)return;const o=saved();o[$('aev').value]=c;put('colors',JSON.stringify(o));pick();mine();show();};
+document.addEventListener('click',e=>{if(e.target.closest('[data-use]'))setTimeout(pick)});
+form.addEventListener('change',e=>{if(e.target.id=='aev')pick()});
+$('lang').addEventListener('change',place);place();paint();
+const prof=document.querySelector('main>section:nth-of-type(5)');
+const card=(title,body)=>{const d=document.createElement('details');d.className='card';d.innerHTML=`<summary>${title}</summary>${body}`;prof.append(d);return d};
+card('ℹ️ About','<p><b>Subha Naal · சுப நாள் · ശുഭ നാൾ</b><br>Tamil panchangam events, calendar and reminders. Thirukanitha calculation with Lahiri ayanamsa. Please confirm important dates with your family or temple panchangam.</p>');
+const o=card('📱 Other apps','');
+(window.OTHER_APPS||[]).forEach(x=>{const a=document.createElement('a');a.textContent=x.name;a.href=x.url;a.target='_blank';a.rel='noopener';o.append(a)});
+if(!window.OTHER_APPS?.length)o.append('Coming soon.');
+})();
