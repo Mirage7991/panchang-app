@@ -16,21 +16,22 @@ jobs:
       - run: npx cap add android
       - run: |
           M=android/app/src/main
-          R=$M/res
           sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.USE_EXACT_ALARM"/><uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/><application#' $M/AndroidManifest.xml
-          mkdir -p $R/raw && python3 tones.py $R/raw
+          mkdir -p $M/res/raw && python3 tones.py $M/res/raw
+      - run: |
           sed -i 's/ext {/ext {\n    rgcfaIncludeGoogle = true/' android/variables.gradle
           if [ -f google-services.json ]; then cp google-services.json android/app/; fi
-          if [ -f debug.keystore ]; then echo "android { signingConfigs { debug { storeFile file('../../debug.keystore'); storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android' } } }" >> android/app/build.gradle; fi
-          if [ -d icons ]; then
-            rm -f $R/mipmap-*/ic_launcher*
-            mkdir -p $R/mipmap-xxxhdpi $R/mipmap-anydpi-v26
-            cp icons/*.png $R/mipmap-xxxhdpi/
-            cp icons/ic_launcher.png $R/mipmap-xxxhdpi/ic_launcher_round.png
-            X='<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@mipmap/ic_bg"/><foreground android:drawable="@mipmap/ic_fg"/></adaptive-icon>'
-            echo "$X" > $R/mipmap-anydpi-v26/ic_launcher.xml
-            echo "$X" > $R/mipmap-anydpi-v26/ic_launcher_round.xml
-          fi
+          echo "android { signingConfigs { debug { storeFile file('../../debug.keystore'); storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android' } } }" >> android/app/build.gradle
+      - run: |
+          R=android/app/src/main/res
+          rm -f $R/mipmap-*/ic_launcher*
+          mkdir -p $R/mipmap-xxxhdpi $R/mipmap-anydpi-v26
+          cp icons/*.png $R/mipmap-xxxhdpi/
+          X='<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@mipmap/ic_bg"/><foreground android:drawable="@mipmap/ic_fg"/></adaptive-icon>'
+          echo "$X" > $R/mipmap-anydpi-v26/ic_launcher.xml
+          echo "$X" > $R/mipmap-anydpi-v26/ic_launcher_round.xml
+          cp icons/ic_launcher.png $R/mipmap-xxxhdpi/ic_launcher_round.png
+      - run: find android/app/src/main/res -name splash.png -exec cp splash.png {} \;
       - run: npx cap sync android
       - run: cd android && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
