@@ -13,6 +13,7 @@ jobs:
         with: {distribution: temurin, java-version: 21}
       - run: npm install
       - run: cp node_modules/astronomy-engine/astronomy.browser.min.js node_modules/firebase/firebase-{app,auth,firestore}-compat.js www/
+      - run: sed -i "s/BUILD=0/BUILD=${{ github.run_number }}/" www/apps.js
       - run: npx cap add android
       - run: |
           M=android/app/src/main
