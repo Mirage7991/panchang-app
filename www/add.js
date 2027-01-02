@@ -42,10 +42,10 @@ const want=[...new Set([...sel.map(key),...rem.map(r=>r.id)])],found={};
 let cells='';for(let i=0;i<7;i++)cells+=`<b>${fmt(new Date(Date.UTC(2023,0,1+i,6)),{weekday:'narrow'})}</b>`;cells+='<span></span>'.repeat(lead);
 for(let n=1;n<=len;n++){const i=Math.round((first+(n-1)*DAY-IST-start)/DAY),ev=want.filter(id=>on(id,i)),d=D(i);
 const bell=rem.some(r=>ev.includes(r.id)&&(r.rep==1||(r.rep==2&&r.month==d.month)||r.date==gd(d.up)));
-found[n]=ev;cells+=`<button data-n="${n}" class="${ev.length?'has':''} ${n==picked?'sel':''}">${n}<small>${bell?'🔔':ev.length?'●':''}</small></button>`}
+found[n]=ev;cells+=`<button data-n="${n}" class="${ev.length?'has':''} ${n==picked?'sel':''}" style="${ev.length?'background:'+colorOf(ev[0])+';color:#fff':''}">${n}<small>${bell?'🔔':ev.slice(1).map(id=>`<span style="color:#fff;text-shadow:0 0 3px ${colorOf(id)}">●</span>`).join('')}</small></button>`}
 const day=new Date(first+(picked-1)*DAY-IST+DAY/2);
 cal.innerHTML=`<h2>📅 ${t('cal')}</h2><div class="head"><button data-go="-1" aria-label="Previous month">‹</button><b>${fmt(day,{month:'long',year:'numeric'})}</b><button data-go="1" aria-label="Next month">›</button></div><div class="cal">${cells}</div><h2>${full(day)}</h2>`+
-((found[picked]||[]).map(id=>`<div class="ev"><b>${name(id)}</b><br><button data-use="${id}">🔔 ${t('add')}</button></div>`).join('')||`<p>${t('no')}</p>`)}
+((found[picked]||[]).map(id=>`<div class="ev"><b>${name(id)}</b><br><button data-use="${id}">🔔 ${t('add')}</button></div>`).join('')||`<p>${t('no')}</p>`)+(window.starsHtml?`<div class="stars">${starsHtml(first+(picked-1)*DAY-IST)}</div>`:'')}
 cal.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
 if(d.go){const x=new Date(Date.UTC(y,m+ +d.go,1));y=x.getUTCFullYear();m=x.getUTCMonth();picked=1;draw()}else if(d.n){picked=+d.n;draw()}else if(d.use){$('aev').value=d.use;toForm()}};
 build();draw();

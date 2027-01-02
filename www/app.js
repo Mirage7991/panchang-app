@@ -1,6 +1,6 @@
 (()=>{
 document.head.insertAdjacentHTML('beforeend','<style>#acct [hidden]{display:none!important}nav button{overflow-wrap:anywhere;line-height:1.2}</style>');
-const KEYS=['lang','theme','note','sel','rem','star','rasi','tone','dp','sysTone'];
+const KEYS=['lang','theme','note','sel','rem','star','rasi','tone','dp','sysTone','colors'];
 const LS=localStorage,snap=()=>JSON.stringify(Object.fromEntries(KEYS.map(k=>[k,LS.getItem(k)])));
 const box=document.createElement('details');
 box.innerHTML=`<summary>Profile, login, backup</summary>
