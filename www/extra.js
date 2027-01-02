@@ -4,7 +4,7 @@ document.head.append(h('style','',`.splash,.ask{position:fixed;inset:0;display:f
 .splash{z-index:40;background:#500b26;color:#ffe8aa}.ask{z-index:19;background:var(--bg)}.splash img,.ask img{width:130px}
 .stars{border:3px solid var(--line);border-radius:18px;padding:14px;margin:12px 0;background:var(--card)}.stars p{margin:8px 0;padding:10px;border-radius:12px}.stars .now{background:var(--brand);color:var(--on)}
 .ask select{width:100%;min-height:58px;font-size:1.2rem;margin:12px 0}.ask button{width:100%;min-height:60px;font-size:1.2rem;background:var(--brand);color:var(--on)}#date{text-decoration:underline}`));
-const s=h('div','splash','<img src="logo.png" alt=""><h1>Subha Naal</h1><p>CREATED BY DVS</p>');document.body.append(s);setTimeout(()=>s.remove(),1800);
+addEventListener('load',()=>setTimeout(()=>document.getElementById('splash')?.remove(),700));
 const H=36e5,edge=(t,dir)=>{const n=nak(new Date(t));let a=t,b=t;do{a=b;b+=dir*H}while(nak(new Date(b))==n);while(Math.abs(b-a)>6e4){const m=(a+b)/2;nak(new Date(m))==n?a=m:b=m}return b};
 const when=t=>fmt(new Date(t),{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
 const W=[['நட்சத்திர நேரம்','தொடக்கம்','முடிவு'],['നക്ഷത്ര സമയം','തുടക്കം','അവസാനം'],['Nakshatram timings','Starts','Ends']];
