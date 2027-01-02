@@ -1,1 +1,1 @@
-{"appId":"in.vishnu.panchang","appName":"Subha Naal","webDir":"www","plugins":{"FirebaseAuthentication":{"skipNativeAuth":true,"providers":["google.com"]}}}
+{"appId": "in.vishnu.panchang", "appName": "Subha Naal", "webDir": "www", "plugins": {"FirebaseAuthentication": {"skipNativeAuth": true, "providers": ["google.com"]}}, "android": {"backgroundColor": "#500b26"}}
